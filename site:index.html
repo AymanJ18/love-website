@@ -1,0 +1,362 @@
+cat > site/index.html <<'HTML'
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ayman ❤ Marah — Love Timeline</title>
+
+  <style>
+    :root{
+      --bg1:#120014;                  /* deep plum */
+      --bg2:#240026;                  /* dark magenta */
+      --card:rgba(255,255,255,.06);
+      --text:#ffeef7;
+      --muted:rgba(255,238,247,.72);
+      --line:rgba(255,255,255,.18);
+      --glow: rgba(255,105,180,.55);  /* hot-pink glow */
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 30% 10%, #4a0a4f, transparent 60%),
+        radial-gradient(900px 500px at 70% 20%, #7a0f3f, transparent 55%),
+        radial-gradient(900px 520px at 60% 80%, #ff2d95, transparent 70%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    /* starry dots */
+    body:before{
+      content:"";
+      position:fixed; inset:0;
+      background-image:
+        radial-gradient(2px 2px at 10% 20%, rgba(255,255,255,.8) 50%, transparent 52%),
+        radial-gradient(1px 1px at 25% 70%, rgba(255,255,255,.6) 50%, transparent 52%),
+        radial-gradient(2px 2px at 60% 40%, rgba(255,255,255,.7) 50%, transparent 52%),
+        radial-gradient(1px 1px at 80% 15%, rgba(255,255,255,.55) 50%, transparent 52%),
+        radial-gradient(2px 2px at 85% 75%, rgba(255,255,255,.75) 50%, transparent 52%),
+        radial-gradient(1px 1px at 45% 85%, rgba(255,255,255,.55) 50%, transparent 52%);
+      opacity:.55;
+      pointer-events:none;
+      filter: drop-shadow(0 0 10px rgba(255,105,180,.14));
+    }
+
+    header{
+      padding:64px 18px 28px;
+      max-width:980px;
+      margin:0 auto;
+      text-align:center;
+    }
+
+    .names{
+      font-size: clamp(28px, 5vw, 54px);
+      letter-spacing:.2px;
+      margin:0;
+      position:relative;
+      display:inline-block;
+      padding:10px 16px;
+      border-radius:18px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 0 55px rgba(255,105,180,.12);
+      transition: transform .18s ease;
+    }
+
+    /* subtle heartbeat on hover */
+    .names:hover{
+      animation: beat .9s ease-in-out infinite;
+      box-shadow: 0 0 90px var(--glow);
+    }
+    @keyframes beat{
+      0%,100%{ transform: scale(1); }
+      45%{ transform: scale(1.03); }
+      70%{ transform: scale(1.01); }
+    }
+
+    .subtitle{
+      margin:14px auto 0;
+      max-width:720px;
+      color:var(--muted);
+      line-height:1.55;
+      font-size: 15px;
+    }
+
+    .pill{
+      display:inline-block;
+      margin-top:14px;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+      color: rgba(255,238,247,.86);
+      font-size: 13px;
+    }
+
+    main{
+      max-width:980px;
+      margin:0 auto;
+      padding: 12px 18px 120px;
+    }
+
+    .timeline{
+      position:relative;
+      margin: 32px auto 0;
+      padding-left: 24px;
+    }
+
+    .timeline:before{
+      content:"";
+      position:absolute;
+      left:11px;
+      top: 6px;
+      bottom: 6px;
+      width:2px;
+      background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,.06));
+      border-radius:2px;
+    }
+
+    .event{
+      position:relative;
+      margin: 0 0 18px;
+      padding: 16px 16px 16px 18px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.10);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 12px 40px rgba(0,0,0,.25);
+      transform: translateY(10px);
+      opacity: 0;
+      transition: all .55s ease;
+    }
+    .event.show{
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .dot{
+      position:absolute;
+      left:-2px;
+      top: 22px;
+      width: 10px; height: 10px;
+      border-radius:50%;
+      background: rgba(255,255,255,.80);
+      box-shadow: 0 0 18px rgba(255,105,180,.28);
+    }
+
+    .event h3{
+      margin:0 0 6px;
+      font-size: 16px;
+      letter-spacing:.2px;
+    }
+    .event p{
+      margin:0;
+      color: rgba(255,238,247,.86);
+      line-height:1.5;
+      font-size: 14px;
+    }
+    .meta{
+      margin-top:10px;
+      color: rgba(255,238,247,.62);
+      font-size: 12px;
+    }
+
+    .unlock-wrap{
+      margin-top: 36px;
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px dashed rgba(255,255,255,.18);
+      background: rgba(255,255,255,.03);
+    }
+
+    .progress{
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.10);
+    }
+
+    .bar{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(255,45,149,.95), rgba(255,170,220,.95));
+      transition: width .15s linear;
+    }
+
+    .unlock-text{
+      margin: 10px 0 0;
+      color: rgba(255,238,247,.74);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .letter{
+      margin-top: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.14);
+      padding: 18px;
+      display:none;
+      box-shadow: 0 0 110px rgba(255,105,180,.14);
+    }
+    .letter.show{ display:block; }
+    .letter h2{
+      margin:0 0 10px;
+      font-size: 18px;
+    }
+    .letter p{
+      margin:0;
+      color: rgba(255,238,247,.90);
+      line-height:1.7;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+
+    footer{
+      text-align:center;
+      padding: 30px 18px 60px;
+      color: rgba(255,238,247,.58);
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1 class="names">Ayman ❤ Marah</h1>
+    <div class="subtitle">
+      A private little constellation of us — moments, phrases, and the tiny details that became everything.
+      <br/>It grows with time. Love with version control ❤️
+    </div>
+    <div class="pill">Scroll to unlock the letter ↓</div>
+  </header>
+
+  <main>
+    <section class="timeline" id="timeline">
+      <div class="event">
+        <span class="dot"></span>
+        <h3>5 Nov 2025 — The beginning</h3>
+        <p>We met on <b>Fadfed</b>. One message and suddenly the universe felt smaller.</p>
+        <div class="meta">Chapter 1</div>
+      </div>
+
+      <div class="event">
+        <span class="dot"></span>
+        <h3>The phrases that became “us”</h3>
+        <p>“طالعةةة” — “مية بالمية” — “باطل” … and a thousand little moments in between.</p>
+        <div class="meta">Inside jokes unlocked</div>
+      </div>
+
+      <div class="event">
+        <span class="dot"></span>
+        <h3>What I call you</h3>
+        <p>Marah, Mimi, حياتي، عمري، حبيبتي، قلبي.</p>
+        <div class="meta">Soft names, real feelings</div>
+      </div>
+
+      <div class="event">
+        <span class="dot"></span>
+        <h3>Our best watch together</h3>
+        <p>مسلسل <b>ابطال العالم</b> — the one that hit different because it was with you.</p>
+        <div class="meta">Comfort show vibes</div>
+      </div>
+
+      <div class="event">
+        <span class="dot"></span>
+        <h3>Your best food</h3>
+        <p>باتنجان محشي و ملفوف. (Elite taste 😌)</p>
+        <div class="meta">Approved by Mimi</div>
+      </div>
+
+      <div class="event">
+        <span class="dot"></span>
+        <h3>Your singer</h3>
+        <p><b>Keshi</b> — because your heart has a playlist and I love learning it.</p>
+        <div class="meta">Soundtrack</div>
+      </div>
+
+      <div class="event">
+        <span class="dot"></span>
+        <h3>12 Sep 1999 — Your birthday</h3>
+        <p>The day the world got you. Lucky world.</p>
+        <div class="meta">Celebration day</div>
+      </div>
+
+      <div class="event">
+        <span class="dot"></span>
+        <h3>Canon event</h3>
+        <p>Btw… you asked for my Snap and Insta first lol 😭</p>
+        <div class="meta">Smooth move 😌</div>
+      </div>
+    </section>
+
+    <section class="unlock-wrap" id="unlockArea">
+      <div class="progress"><div class="bar" id="bar"></div></div>
+      <div class="unlock-text" id="unlockText">Keep scrolling… the letter unlocks at 100%.</div>
+
+      <div class="letter" id="letter">
+        <h2>To Marah 💗</h2>
+        <p>
+I love you so much.
+
+Not in the big dramatic-movie way…
+In the quiet way:
+the way my day feels lighter when I talk to you,
+the way your words stick in my head like a song,
+the way “us” keeps growing.
+
+Always,
+Ayman
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Made with love. (Private page — just for us.)
+  </footer>
+
+  <script>
+    // reveal timeline events as you scroll
+    const events = document.querySelectorAll('.event');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); });
+    }, { threshold: 0.12 });
+    events.forEach(el => io.observe(el));
+
+    // scroll-to-unlock logic
+    const bar = document.getElementById('bar');
+    const letter = document.getElementById('letter');
+    const unlockText = document.getElementById('unlockText');
+    const unlockArea = document.getElementById('unlockArea');
+
+    function updateUnlock(){
+      const rect = unlockArea.getBoundingClientRect();
+      const vh = window.innerHeight;
+
+      const start = vh - rect.top;
+      const total = rect.height + vh * 0.35;
+      const pct = Math.max(0, Math.min(1, start / total));
+
+      bar.style.width = Math.round(pct * 100) + '%';
+
+      if (pct >= 1){
+        letter.classList.add('show');
+        unlockText.textContent = 'Unlocked 💗';
+      } else {
+        letter.classList.remove('show');
+        unlockText.textContent = 'Keep scrolling… the letter unlocks at 100%.';
+      }
+    }
+    window.addEventListener('scroll', updateUnlock, { passive:true });
+    window.addEventListener('resize', updateUnlock);
+    updateUnlock();
+  </script>
+</body>
+</html>
+HTML
